@@ -1,11 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
-import { seedJourney, readStore, seedPhone } from "./fixtures";
+import { seedJourney, readStore, openPhoneChat } from "./fixtures";
 async function open(page: Page) {
-  await seedPhone(page);
-  await page.goto("/#story/fixture-story-phone");
-  await page.getByRole("button", { name: "角色手机", exact: true }).click();
-  await page.getByRole("button", { name: "联系人", exact: true }).click();
-  await page.getByRole("button", { name: "发消息", exact: true }).click();
+  await openPhoneChat(page);
 }
 async function send(page: Page, text: string) {
   await page.getByLabel("手机消息内容", { exact: true }).fill(text);
@@ -108,11 +104,23 @@ for (const width of [1280, 390, 360])
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await open(page);
+    const menu = async () => { if (width <= 700) await page.getByRole("button", {name:"会话与作品工具"}).click(); };
+    const settings = async () => {
+      if (width <= 700) await page.locator(".phone-back").click();
+      await page.getByRole("button", {name:"手机设置",exact:true}).click();
+    };
+    const messages = async () => {
+      await page.getByRole("button", {name:"消息",exact:true}).click();
+      if (width <= 700) await page.locator(".phone-conversation").first().click();
+    };
+    await menu();
     await page.getByRole("button", { name: "翻看与编排", exact: true }).click();
     await page.getByLabel("编排发言角色").selectOption("fixture-role-b");
     await send(page, "路过书店的时候，替我看看窗边的小花吧。");
+    await menu();
     await page.getByRole("button", { name: "参与聊天", exact: true }).click();
     await send(page, "今天路过书店，门口的花开了。🌷");
+    if (width <= 700) await page.getByRole("button", {name:"消息选项"}).click();
     await page.getByLabel("消息形式", { exact: true }).selectOption("image");
     await page.getByLabel("手机消息内容", { exact: true }).fill("窗边的小花");
     const png = await page.evaluate(() => {
@@ -154,11 +162,11 @@ for (const width of [1280, 390, 360])
     ).toBeVisible();
     await page.getByRole("button", { name: "关闭", exact: true }).click();
 
-    await page.getByRole("button", { name: "手机设置", exact: true }).click();
+    await settings();
     await page.getByLabel("手机主题").selectOption("dark");
     await expect(page.locator(".phone-panel")).toHaveClass(/phone-theme-dark/);
     await page.getByLabel("手机字号").fill("18");
-    await page.getByRole("button", { name: "消息", exact: true }).click();
+    await messages();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -167,6 +175,7 @@ for (const width of [1280, 390, 360])
     await page
       .locator(".phone-panel")
       .screenshot({ path: `work/phone-${width}-dark.png` });
+    await menu();
     await page.getByRole("button", { name: "导出长图", exact: true }).click();
     const downloading = page.waitForEvent("download");
     await page
@@ -175,14 +184,16 @@ for (const width of [1280, 390, 360])
     const download = await downloading;
     await download.saveAs(`work/phone-export-${width}.png`);
     expect(download.suggestedFilename()).toMatch(/\.png$/);
-    await page.getByRole("button", { name: "手机设置", exact: true }).click();
+    await settings();
     await page.getByLabel("手机主题").selectOption("light");
-    await page.getByRole("button", { name: "消息", exact: true }).click();
+    await messages();
     await page
       .locator(".phone-panel")
       .screenshot({ path: `work/phone-${width}-light.png` });
+    await menu();
     await page.getByRole("button", { name: "沉浸阅读", exact: true }).click();
     await expect(page.locator(".phone-composer")).toHaveCount(0);
+    await menu();
     await page
       .getByRole("button", { name: "退出手机阅读", exact: true })
       .click();

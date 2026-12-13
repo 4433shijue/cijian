@@ -117,7 +117,9 @@ export async function seedPhone(page:Page) {
 export async function openPhoneChat(page: Page) {
   await seedPhone(page);
   await page.goto("/#story/fixture-story-phone");
-  await page.getByRole("button", { name: "角色手机", exact: true }).click();
+  if (await page.evaluate(() => matchMedia("(min-width:701px)").matches))
+    await page.getByRole("button", { name: "角色手机", exact: true }).click();
+  else if (await page.locator(".phone-back").isVisible()) await page.locator(".phone-back").click();
   await page.getByRole("button", { name: "联系人", exact: true }).click();
   await page.getByRole("button", { name: "发消息", exact: true }).first().click();
 }

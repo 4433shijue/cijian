@@ -6,24 +6,26 @@ interface ReadingLayout {
 }
 
 // Only presentation choices live here. Story text and model context stay in IndexedDB.
-export function useReadingLayout(storyId: string) {
+export function useReadingLayout(storyId: string, mobile = false, readFirst = false) {
   const key = "cijian:reading-layout:" + storyId;
-  const [layout, setLayout] = useState<ReadingLayout>(() => {
+  const read = (storageKey: string): Partial<ReadingLayout> => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(key) || "null");
-      return {
-        toolbarCollapsed: saved?.toolbarCollapsed === true,
-        composerCollapsed: saved?.composerCollapsed === true,
-      };
+      return JSON.parse(sessionStorage.getItem(storageKey) || "{}") || {};
     } catch {
-      return { toolbarCollapsed: false, composerCollapsed: false };
+      return {};
     }
-  });
+  };
+  const mobileKey = "cijian:mobile-reading-layout:" + storyId;
+  const [wide, setWide] = useState(() => read(key));
+  const [phone, setPhone] = useState(() => read(mobileKey));
+  const saved = mobile ? phone : wide;
+  const layout = {toolbarCollapsed: saved.toolbarCollapsed ?? mobile,
+    composerCollapsed: saved.composerCollapsed ?? (mobile && readFirst)};
   const changeLayout = (patch: Partial<ReadingLayout>) => {
-    setLayout((current) => {
+    (mobile ? setPhone : setWide)((current) => {
       const next = { ...current, ...patch };
       try {
-        sessionStorage.setItem(key, JSON.stringify(next));
+        sessionStorage.setItem(mobile ? mobileKey : key, JSON.stringify(next));
       } catch {
         /* Still usable without storage. */
       }

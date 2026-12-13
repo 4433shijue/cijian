@@ -1,6 +1,7 @@
 import { StoryImageSettings, RoleImageFields } from "./ImageSettings";
 import { PhoneAutomation } from "./PhoneAutomation";
-import { useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
+import { recentWork } from "./mobile-layout";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, deleteStory } from "./db";
 import { attachWorld, migrateStories, updateStory } from "./story-service";
@@ -64,6 +65,9 @@ export function WorkPage({
     [props.id],
   );
   const [error, setError] = useState("");
+  useEffect(() => {
+    if (story?.kind && !story.archived) recentWork(story.id);
+  }, [story?.id, story?.kind, story?.archived]);
   if (story === undefined) return <div className="page">正在读取作品…</div>;
   if (story === null)
     return (
@@ -134,7 +138,11 @@ function PhoneWork({
           </button>
         ))}
       </nav>
-      {tab === "phone" && <PhonePanel story={story} />}
+      {tab === "phone" && <PhonePanel story={story} onWorkAction={action => {
+        if (action === "settings") setSettings(true);
+        else if (action === "transfer") setTransfer(true);
+        else setTab(action);
+      }} />}
       {tab === "automation" && <PhoneAutomation story={story} />}
       {tab === "documents" && <PhoneDocuments story={story} />}
       {tab === "background" && <PhoneBackgrounds story={story} />}

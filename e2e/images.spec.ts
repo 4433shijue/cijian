@@ -209,6 +209,7 @@ test("phone image failure can retry without regenerating its reply or its image 
   const calls = await mock(page, { failFirstImage: true, chat: true });
   await setup(page, true);
   await openPhoneChat(page);
+  await page.getByRole("button", { name: "会话与作品工具" }).click();
   await page.getByRole("button", { name: "作品设置", exact: true }).click();
   await page
     .getByRole("checkbox", { name: "允许角色根据语境生成照片", exact: true })

@@ -124,14 +124,15 @@ for (const mobile of [false, true])
     await page
       .getByRole("button", { name: "回到故事顶部", exact: true })
       .click();
-    await page.getByRole("button", { name: "收起功能栏", exact: true }).click();
+    if (mobile) await page.getByRole("button", { name: "更多", exact: true }).click();
+    await page.getByRole("button", { name: mobile ? "收起" : "收起功能栏", exact: true }).click();
     await expect(page.locator("#story-tools")).toBeHidden();
     await page.reload();
     await expect(
-      page.getByRole("button", { name: "展开功能栏", exact: true }),
+      page.getByRole("button", { name: mobile ? "更多" : "展开功能栏", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "展开输入框", exact: true }),
+      page.getByRole("button", { name: mobile ? "写下一段" : "展开输入框", exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "沉浸阅读", exact: true }).click();
     await expect(page.locator(".sidebar")).toBeHidden();
@@ -165,22 +166,24 @@ for (const mobile of [false, true])
       path: `work/reading-${mobile ? "mobile" : "desktop"}.png`,
     });
     await page.keyboard.press("Escape");
-    await expect(page.locator(".sidebar")).toBeVisible();
+    await expect(page.locator(".sidebar")).toBeVisible({visible:!mobile});
     await expect(page.locator("#story-tools")).toBeHidden();
     await expect(
       page.locator(".prose-event").nth(1).locator(".event-text"),
     ).toBeHidden();
-    await page.getByRole("button", { name: "展开输入框", exact: true }).click();
+    await page.getByRole("button", { name: mobile ? "写下一段" : "展开输入框", exact: true }).click();
     await expect(page.getByLabel("本段动作或台词")).toHaveValue(
       "还没写完的输入，收起后保留。",
     );
     await page
       .getByRole("button", { name: "回到故事顶部", exact: true })
       .click();
-    await page.getByRole("button", { name: "展开功能栏", exact: true }).click();
+    await page.getByRole("button", { name: mobile ? "更多" : "展开功能栏", exact: true }).click();
     await openPhoneChat(page);
     await page.getByLabel("手机消息内容", { exact: true }).fill("手机消息也还没发出去。");
+    if (mobile) await page.getByRole("button", { name: "会话与作品工具" }).click();
     await page.getByRole("button", { name: "沉浸阅读", exact: true }).click();
+    if (mobile) await page.getByRole("button", { name: "会话与作品工具" }).click();
     await page.getByRole("button", { name: "退出手机阅读", exact: true }).click();
     await expect(page.getByLabel("手机消息内容", { exact: true })).toHaveValue("手机消息也还没发出去。");
     expect((await readStore(page, "events")).map((e) => e.versionId)).toEqual(

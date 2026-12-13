@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test e2e/mobile-play.spec.ts --browser=chromium --reporter=line
+      - run: npx playwright test e2e/mobile-play.spec.ts --browser=webkit --reporter=line
       - run: npx playwright test e2e/character-workshop.spec.ts e2e/generator.spec.ts e2e/role-draft.spec.ts e2e/modal-regression.spec.ts e2e/images.spec.ts e2e/image-connections.spec.ts e2e/image-studio.spec.ts e2e/backup-records.spec.ts --reporter=line
         env:
           RUN_LIVE: '0'

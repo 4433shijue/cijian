@@ -33,6 +33,8 @@ import {
 } from "./phone-types";
 import { exportPhoneImages } from "./phone-export";
 import "./phone.css";
+import { ArrowLeft, Ellipsis, Plus } from "lucide-react";
+import { useMobileLayout, useMobileViewport } from "./mobile-layout";
 
 function BodyEditor({
   value,
@@ -220,7 +222,11 @@ function BodyEditor({
     </div>
   );
 }
-export default function PhonePanel({ story }: { story: Story }) {
+export default function PhonePanel({ story, onWorkAction }: { story: Story; onWorkAction?: (action:string) => void }) {
+  const mobile = useMobileLayout();
+  const [menu, setMenu] = useState(false), [extras, setExtras] = useState(false);
+  const [unseen, setUnseen] = useState(false);
+  const following = useRef(true);
   const preferences=useLiveQuery(()=>db.preferences.get("preferences"),[]);
   const space = useLiveQuery(
     () => db.phoneSpaces.where("storyId").equals(story.id).first(),
@@ -281,6 +287,8 @@ export default function PhonePanel({ story }: { story: Story }) {
     [showDeleted, setShowDeleted] = useState(false),
     [previewImage, setPreviewImage] = useState<string>();
   const bottom = useRef<HTMLDivElement>(null);
+  const inChat = !!cid && tab === "messages";
+  useMobileViewport(mobile && inChat);
   const [runLimit, setRunLimit] = useState(10);
   const scrollLatest = () => {
     const transcript = bottom.current?.parentElement;
@@ -347,8 +355,15 @@ export default function PhonePanel({ story }: { story: Story }) {
     setShowDeleted(false);
   }, [cid, owner, compose, c?.members.join()]);
   useEffect(() => {
-    scrollLatest();
-  }, [current.length, tab, cid, owner]);
+    following.current = true;
+    setUnseen(false);
+    setExtras(false);
+  }, [tab,cid,owner]);
+  useEffect(() => {
+    if (!mobile || following.current) scrollLatest();
+    else setUnseen(true);
+  }, [current.length, tab, cid, owner, mobile]);
+  useEffect(() => { if (!mobile) { setMenu(false); setExtras(false); } }, [mobile]);
   useEffect(() => {
     if (cid && space)
       void updateDevice(story.id, owner, (value) => ({
@@ -478,7 +493,7 @@ export default function PhonePanel({ story }: { story: Story }) {
                   onClick={() => setPreviewImage(a.data)}
                 >
                   <img
-                    onLoad={scrollLatest}
+                    onLoad={() => { if (!mobile || following.current) scrollLatest(); }}
                     className="phone-media"
                     src={a.data}
                     alt={r.body.text || a.name}
@@ -566,14 +581,36 @@ export default function PhonePanel({ story }: { story: Story }) {
     .slice(-runLimit);
   return (
     <section
-      className={`phone-panel phone-theme-${d.skin.theme} ${immersive ? "phone-immersive" : ""}`}
+      className={`phone-panel phone-theme-${d.skin.theme} ${immersive ? "phone-immersive" : ""}${mobile && inChat ? " mobile-dialogue" : ""}`}
       style={skinStyle}
       aria-label="角色手机"
     >
+      {mobile && menu && <Modal title="手机与作品" onClose={() => setMenu(false)}>
+        <div className="phone-tool-sheet">
+          <label>手机机主<select aria-label="切换机主" value={owner} onChange={e => { switchOwner(e.target.value); setMenu(false); }}>
+            {story.roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select></label>
+          <div className="row">
+            <button onClick={() => { setCompose(!compose); setMenu(false); }}>{compose ? "参与聊天" : "翻看与编排"}</button>
+            <button onClick={() => { setImmersive(!immersive); setMenu(false); }}>{immersive ? "退出手机阅读" : "沉浸阅读"}</button>
+          </div>
+          {inChat && !immersive && c && <div className="row">
+            <button onClick={() => { void updateDevice(story.id, owner, v => ({ ...v, pinned: v.pinned.includes(cid) ? v.pinned.filter(id => id !== cid) : [...v.pinned, cid] })); setMenu(false); }}>{d.pinned.includes(cid) ? "取消置顶" : "置顶"}</button>
+            {c.kind === "group" && <button onClick={() => { setGroupId(cid); setGroupName(c.title); setMembers(c.members); setGroupAvatar(c.avatar); setGroup(true); setMenu(false); }}>群设置</button>}
+            <button onClick={() => { setFrom(1); setTo(current.filter(r => !r.deleted).length); setExporting(true); setMenu(false); }}>导出长图</button>
+          </div>}
+          {onWorkAction && <div className="phone-work-actions">
+            {Object.entries({automation:"让故事继续",documents:"备忘录与相册",background:"背景与知情",batch:"批量编排",reader:"阅读编排与分享",settings:"作品设置",transfer:"备份与导出"}).map(([action,label]) =>
+              <button key={action} onClick={() => { setMenu(false); onWorkAction(action); }}>{label}</button>)}
+          </div>}
+          <a href="#stories">返回书架</a>
+        </div>
+      </Modal>}
       <header className="phone-top">
+        {mobile && <a href="#stories" aria-label="返回书架"><ArrowLeft size={20}/></a>}
         <div>
-          <strong>角色手机</strong>
-          <small>独立手机作品 · 角色各有所知</small>
+          <strong>{mobile ? story.title : "角色手机"}</strong>
+          <small>{mobile ? name(owner) + "的手机" : "独立手机作品 · 角色各有所知"}</small>
         </div>
         <label>
           机主
@@ -592,6 +629,7 @@ export default function PhonePanel({ story }: { story: Story }) {
         <button onClick={() => setImmersive(!immersive)}>
           {immersive ? "退出手机阅读" : "沉浸阅读"}
         </button>
+        {mobile && <button className="phone-more" aria-label="作品与手机工具" title="作品与手机工具" onClick={() => setMenu(true)}><Ellipsis size={20}/></button>}
       </header>
       {!immersive && (
         <div className="phone-mode">
@@ -713,6 +751,7 @@ export default function PhonePanel({ story }: { story: Story }) {
                     ‹ 会话
                   </button>
                   <strong>{title(cid)}</strong>
+                  {mobile && <button className="phone-more" aria-label="会话与作品工具" title="会话与作品工具" onClick={() => setMenu(true)}><Ellipsis size={20}/></button>}
                   {!immersive && (
                     <>
                       <button
@@ -756,6 +795,11 @@ export default function PhonePanel({ story }: { story: Story }) {
                   className="phone-transcript"
                   role="log"
                   aria-label="手机聊天记录"
+                  onScroll={mobile ? e => {
+                    const el = e.currentTarget;
+                    following.current = el.scrollHeight - el.scrollTop - el.clientHeight < 36;
+                    if (following.current) setUnseen(false);
+                  } : undefined}
                 >
                   {current.map((r, i) => (
                     <div key={r.id}>
@@ -785,8 +829,9 @@ export default function PhonePanel({ story }: { story: Story }) {
                   )}
                   <div ref={bottom} />
                 </div>
+                {mobile && unseen && <button className="phone-new-message" onClick={() => { following.current = true; scrollLatest(); setUnseen(false); }}>查看新消息 ↓</button>}
                 {!immersive && (
-                  <div className="phone-composer">
+                  <div className="phone-composer" data-extras={extras || compose}>
                     {!c.members.includes(owner) ? (
                       <p>你已不在这个群里，可以翻看之前可见的记录。</p>
                     ) : (
@@ -830,6 +875,7 @@ export default function PhonePanel({ story }: { story: Story }) {
                           onSend={() => void sendMessage()}
                           onChange={changeBody}
                         />
+                        {mobile && !compose && <button className="phone-extra-toggle" aria-label="消息选项" title="消息选项" aria-expanded={extras} onClick={() => setExtras(!extras)}><Plus size={19}/></button>}
                         <div className="phone-send-row">
                           <label>
                             剧情时间

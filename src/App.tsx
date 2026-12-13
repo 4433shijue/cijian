@@ -53,6 +53,8 @@ import { memoryInterval, memoryReadLimit, memoryValid, roundLabel, selectRoundCo
 import { memoryBatches, memoryRequestCount, scheduleAutomaticMemory } from "./round-memory";
 import { cacheHitPercent } from "./prefix-cache";
 import { useReadingLayout } from "./reading-layout";
+import { recentWork, useMobileLayout, useMobileViewport } from "./mobile-layout";
+import "./mobile-play.css";
 import { sendChatMessage, replyChat, previewChat, pendingChatMessages, dismissChatBatch } from "./chat";
 import { draftText, missingQuotes } from "./output";
 import {
@@ -299,7 +301,9 @@ export default function App() {
     </div>
   );
 }
+let shelfReturn = { query: "", filterKind: "all", showArchived: false, filters: false, top: 0 };
 function StoriesPage({ notify }: { notify: Notice }) {
+  const mobile = useMobileLayout();
   const starter = useStarter();
   const showWelcome = starter.status === "new" || starter.status === "active";
   const stories =
@@ -307,14 +311,29 @@ function StoriesPage({ notify }: { notify: Notice }) {
     [];
   const roles = useLiveQuery(() => db.roles.toArray(), []) || [];
   const world = useLiveQuery(() => db.world.toArray(), []) || [];
-  const [filterKind, setFilterKind] = useState("all");
+  const [desktopKind, setDesktopKind] = useState("all");
+  const [phoneShelf, setPhoneShelf] = useState(() => ({ ...shelfReturn }));
+  const filterKind = mobile ? phoneShelf.filterKind : desktopKind;
+  const setFilterKind = (v: string) => mobile ? setPhoneShelf(s => ({ ...s, filterKind: v })) : setDesktopKind(v);
   const [create, setCreate] = useState(false),
-    [query, setQuery] = useState(""),
-    [showArchived, setShowArchived] = useState(false),
+    [desktopQuery, setDesktopQuery] = useState(""),
+    [desktopArchived, setDesktopArchived] = useState(false),
     [title, setTitle] = useState(""),
     [background, setBackground] = useState(""),
     [selected, setSelected] = useState<string[]>([]),
     [worldIds, setWorldIds] = useState<string[]>([]);
+  const query = mobile ? phoneShelf.query : desktopQuery, showArchived = mobile ? phoneShelf.showArchived : desktopArchived;
+  const setQuery = (v: string) => mobile ? setPhoneShelf(s => ({ ...s, query: v })) : setDesktopQuery(v);
+  const setShowArchived = (v: boolean) => mobile ? setPhoneShelf(s => ({ ...s, showArchived: v })) : setDesktopArchived(v);
+  const pendingTop = useRef(shelfReturn.top);
+  useLayoutEffect(() => {
+    if (mobile && stories.length && pendingTop.current) {
+      window.scrollTo({top: pendingTop.current, behavior:"instant"});
+      pendingTop.current = 0;
+    }
+  }, [mobile, stories.length]);
+  const lastId = mobile ? recentWork() : null;
+  const resume = stories.find(s => !s.archived && s.id === lastId) || stories.find(s => !s.archived);
   const needle = query.trim().toLocaleLowerCase();
   const visibleStories = stories.filter((s) => {
     if (!showArchived && s.archived) return false;
@@ -325,7 +344,9 @@ function StoriesPage({ notify }: { notify: Notice }) {
       .includes(needle);
   });
   return (
-    <div className="page">
+    <div className={mobile ? "page mobile-shelf" : "page"} onClickCapture={e => {
+      if (mobile && (e.target as Element).closest('a[href^="#story/"]')) shelfReturn = { ...phoneShelf, top: scrollY };
+    }}>
       <header className="page-heading">
         <div>
           <span className="eyebrow">A LITTLE ROOM FOR YOUR STORIES</span>
@@ -341,9 +362,12 @@ function StoriesPage({ notify }: { notify: Notice }) {
           开启一个故事
         </button>
       </header>
+      {mobile && resume && <a className="resume-work" href={"#story/" + resume.id}>
+        <span>继续上次故事</span><strong>{resume.title}</strong><BookOpen size={23} />
+      </a>}
       {showWelcome ? (
         <StarterWelcome />
-      ) : (
+      ) : mobile && resume ? null : (
         <section className="hero">
           <div>
             <span className="eyebrow">只写这一刻 · 不替你决定后来</span>
@@ -370,13 +394,15 @@ function StoriesPage({ notify }: { notify: Notice }) {
         <h2>
           我的故事 <small>{visibleStories.length}</small>
         </h2>
-        <div className="story-filters"><select aria-label="作品类型" value={filterKind} onChange={e=>setFilterKind(e.target.value)}><option value="all">全部</option><option value="novel">小说</option><option value="phone">手机</option></select>
+        <div className="story-filters" data-expanded={mobile && phoneShelf.filters}><select aria-label="作品类型" value={filterKind} onChange={e=>setFilterKind(e.target.value)}><option value="all">全部</option><option value="novel">小说</option><option value="phone">手机</option></select>
           <input
             aria-label="搜索故事"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索故事或角色"
           />
+          {mobile && <button aria-label="筛选作品" title="筛选作品" aria-expanded={phoneShelf.filters}
+            onClick={() => setPhoneShelf(s => ({ ...s, filters: !s.filters }))}><SlidersHorizontal size={18} /></button>}
           <label className="toggle compact">
             <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
             <span>显示归档</span>
@@ -1618,14 +1644,21 @@ function StoryPage({ id, notify, reading, onReadingChange }: {
   const storyPage = useRef<HTMLDivElement>(null);
   const storyTop = useRef<HTMLDivElement>(null);
   const readerToggle = useRef<HTMLButtonElement>(null);
-  const [layout, changeLayout] = useReadingLayout(id);
+  const mobile = useMobileLayout();
+  useMobileViewport(mobile);
   const s = useLiveQuery(() => db.stories.get(id), [id]);
-  const events =
-    useLiveQuery(
+  const loadedEvents = useLiveQuery(
       () => db.events.where("storyId").equals(id).filter(e => e.kind === "novel").sortBy("seq"),
       [id],
-    ) || [];
+    );
+  const events = loadedEvents || [];
   const prefs = useLiveQuery(() => db.preferences.get("preferences"), []);
+  const [initialReadFirst, setInitialReadFirst] = useState<boolean>();
+  useLayoutEffect(() => {
+    if (s && loadedEvents && initialReadFirst === undefined)
+      setInitialReadFirst(!s.draft?.trim() && loadedEvents.some(e => e.status === "complete" && !e.deleted));
+  }, [s, loadedEvents, initialReadFirst]);
+  const [layout, changeLayout] = useReadingLayout(id, mobile, initialReadFirst);
   const phoneRuns = useLiveQuery(() => db.phoneRuns.where("storyId").equals(id).toArray(), [id]) || [];
   const chatBatches = useLiveQuery(() => db.chatBatches.where("storyId").equals(id).sortBy("created"), [id]) || [];
   const profiles = useLiveQuery(() => db.profiles.toArray(), []) || [];
@@ -1661,8 +1694,10 @@ function StoryPage({ id, notify, reading, onReadingChange }: {
     const observer = new ResizeObserver(measure);
     observer.observe(editor);
     window.addEventListener("resize", measure);
-    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
-  }, [reading, layout.composerCollapsed, mode, !!s]);
+    if (mobile) window.visualViewport?.addEventListener("resize", measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure);
+      if (mobile) window.visualViewport?.removeEventListener("resize", measure); };
+  }, [reading, layout.composerCollapsed, mode, !!s, mobile]);
   function toggleReading(value: boolean) {
     const anchor = [...(storyPage.current?.querySelectorAll<HTMLElement>("[data-reading-anchor]") || [])]
       .find((element) => element.getBoundingClientRect().bottom > 0);
@@ -1688,7 +1723,7 @@ function StoryPage({ id, notify, reading, onReadingChange }: {
   }
   function openComposer() {
     changeLayout({ composerCollapsed: false });
-    requestAnimationFrame(() => document.getElementById("story-input")?.focus());
+    requestAnimationFrame(() => document.getElementById("story-input")?.focus({preventScroll:mobile}));
   }
   useEffect(() => {
     if (mode !== "chat" || reading) return;
@@ -1857,12 +1892,13 @@ function StoryPage({ id, notify, reading, onReadingChange }: {
     <div ref={storyPage} className={"story-page" + (reading ? " story-reading" : "")}>
       <div ref={storyTop} className="story-top" aria-hidden="true" />
       <div className="story-tools-toggle">
+        {mobile && <><a href="#stories" aria-label="返回书架"><ArrowLeft size={20}/></a><strong>{s.title}</strong></>}
         <button aria-controls="story-tools" aria-expanded={!layout.toolbarCollapsed}
           onClick={() => changeLayout({ toolbarCollapsed: !layout.toolbarCollapsed })}>
           {layout.toolbarCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-          {layout.toolbarCollapsed ? "展开功能栏" : "收起功能栏"}
+          {mobile ? (layout.toolbarCollapsed ? "更多" : "收起") : layout.toolbarCollapsed ? "展开功能栏" : "收起功能栏"}
         </button>
-        {layout.toolbarCollapsed && <span className="hint">{s.title} · {mode === "novel" ? "正文" : "手机聊天"}</span>}
+        {!mobile && layout.toolbarCollapsed && <span className="hint">{s.title} · {mode === "novel" ? "正文" : "手机聊天"}</span>}
       </div>
       <div id="story-tools" hidden={layout.toolbarCollapsed || reading}>
       <header className="story-heading">
@@ -2241,7 +2277,7 @@ function StoryPage({ id, notify, reading, onReadingChange }: {
           <button aria-expanded={!layout.composerCollapsed} aria-controls="story-composer-fields"
             onClick={() => layout.composerCollapsed ? openComposer() : changeLayout({ composerCollapsed: true })}>
             {layout.composerCollapsed ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-            {layout.composerCollapsed ? "展开输入框" : "收起输入框"}
+            {layout.composerCollapsed ? mobile ? "写下一段" : "展开输入框" : "收起输入框"}
           </button>
           {layout.composerCollapsed && generating && <button onClick={() => stop(id)}><Square size={14} />停止生成</button>}
         </div>

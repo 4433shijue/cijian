@@ -8,6 +8,7 @@ for (const width of [1280, 390])
     await page.setViewportSize({ width, height: 844 });
     await seedJourney(page);
     await page.goto("/#story/fixture-story");
+    if (width <= 700) await page.getByRole("button", { name: "更多", exact: true }).click();
     await page.getByRole("button", { name: "故事设置", exact: true }).click();
     await page
       .getByRole("button", { name: "编辑故事人设", exact: true })
