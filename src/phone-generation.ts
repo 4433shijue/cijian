@@ -108,9 +108,10 @@ async function snapshot(
   run: PhoneGenerationRun,
   speaker: string,
   before = Infinity,
+  visibleInput = "",
 ) {
   const { prefs } = await connection();
-  return phoneContext(run.storyId, speaker, run.audience, run.input, prefs, before);
+  return phoneContext(run.storyId, speaker, run.audience, [run.input, visibleInput].join("\n"), prefs, before);
 }
 function phoneHistory(
   records: PhoneRecord[],
@@ -237,7 +238,7 @@ export async function startPhoneRun(task: PhoneTask) {
         status: "pending",
         context:
           (parent ? "当前要评论的动态：" + recordText(parent) + "\n" : "") +
-          (await snapshot(run, speakerId)) + "\n" + phoneImageInstruction(s, speakerId) +
+          (await snapshot(run, speakerId, Infinity, [...pending, ...(parent ? [parent] : [])].filter(r => !r.retracted && canSee(r, speakerId)).map(r => recordText(r)).join("\n"))) + "\n" + phoneImageInstruction(s, speakerId) +
           "\n【此前可知的手机经历】\n" +
           JSON.stringify(
             renderHistory(

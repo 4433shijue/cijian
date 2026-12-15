@@ -599,7 +599,7 @@ async function makeSteps(
         prefs,
       ) +
       (s.input.mode === "if" ? "\n" + prompt("generatorIf", prefs) : "") +
-      (input.experience === "guided" ? "\n" + guidedRules : "") +
+      (input.experience === "guided" ? "\n" + guidedRules : task.kind === "interview" ? "\n每轮提出 2～3 个相关问题，只剩一个关键问题时可只问一个。互斥选项单选，兼容的动机多选。" : "") +
       "\n" +
       (task.kind === "interview"
         ? "输出 message、confirmed、conflicts、unknown、questions、ready。问题和选项各有唯一 id；选项文本用 text，问题用 text 和 multiple。ready=true 时 questions 必须为空。"

@@ -35,6 +35,7 @@ async function mock(page: Page, bad = false) {
   await page.route("https://workshop.fixture.test/**", async (route) => {
     const body = route.request().postDataJSON(),
       p = JSON.parse(body.messages.at(-1).content);
+    if (p.input.pace === "gentle") expect(body.messages[0].content).not.toContain("兼容的动机多选");
     requests.push(p);
     const swapped = p.history.at(-1)?.action === "refresh";
     const directions = swapped

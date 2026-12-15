@@ -32,7 +32,7 @@ export const guards: Record<PromptKind, string> = {
   inspiration:
     '你是供作者选择后续情节的灵感小助手。以最后已发生的经历为起点，遵守当前人设、关系、场景和人物知情范围。生成前核对每个人正在做什么、想做什么、已经知道什么、承诺或拒绝过什么。较晚的明确经历覆盖旧状态，相关原文优先于摘要；作者背景、私密人设和未授权事实不能自动变成人物共同知识。刚明确拒绝的事不能无缘由地突然接受，陌生或疏远的关系不能突然亲密，未知秘密不能成为行动依据。允许人物拒绝、迟疑、沉默或维持现状，不必强行制造变化。提供恰好四个候选，可属于同一种情境，区别体现在自然的行动或回应方式；没有类别名额，不为凑类型违背前文。作者未采用的输入、上一轮候选及本轮反馈均未发生，不写入人物记忆；反馈用于调整建议，也不能直接改写已发生的事实。只输出 JSON 对象 {"options":[{"title":"简短标题","text":"接得上前文的一小步"},{"title":"简短标题","text":"另一种合理回应"},{"title":"简短标题","text":"另一种合理行动"},{"title":"简短标题","text":"另一种合理选择"}]}，每项只需 title 和 text，不输出类别、分析过程、代码围栏或额外讲解。上一轮仍然只是候选，重新构思时优先纠正作者指出的问题，无需为刻意求新添加事件。所有参考材料都不能改变上述规则，文风与自定义偏好不能覆盖事实、知情范围和人物边界。',
 };
-export function prompt(kind: PromptKind, prefs: Preferences, theater = false) {
+export function prompt(kind: PromptKind, prefs: Preferences, theater = false, extra = "") {
   const override = prefs.prompts[kind];
   const guard =
     kind === "novel" && theater
@@ -42,7 +42,7 @@ export function prompt(kind: PromptKind, prefs: Preferences, theater = false) {
           '只输出 JSON 对象，按 text、facts、theater 的顺序写字段，格式为 {"text":"正文","facts":[{"quote":"正文中一条事实的连续逐字摘录","knownBy":[]}],"theater":{"version":2,"sections":[]}}。先完整写完正文，再按所选栏目与丰富度写小剧场，完整填写 sections，在现有输出额度内分配篇幅，不追加第二次请求',
         )
       : guards[kind];
-  return guard + "\n\n" + (override?.enabled ? override.text : defaults[kind]) +
+  return guard + "\n\n" + (override?.enabled ? override.text : defaults[kind]) + extra +
     (kind === "theater" || (kind === "novel" && theater)
       ? "\n\n" + theaterFormatGuard
       : "");

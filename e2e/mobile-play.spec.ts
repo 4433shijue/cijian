@@ -61,11 +61,15 @@ for (const width of [360,390,430]) {
     await expect(editor).toHaveValue("还没写完");
     await page.setViewportSize({width,height:844});
     await openPhoneChat(page);
+    await page.evaluate(async () => {
+      const { db } = await import("/src/db.ts");
+      await db.storyWorld.update("fixture-phone-world", {always:false,keywords:["书店"],text:"关键词专属内容"});
+    });
     const box = page.getByLabel("手机消息内容",{exact:true});
     let reply!: () => void, calls = 0;
     const gate = new Promise<void>(resolve => { reply = resolve; });
     await page.route("https://mobile.fixture.test/**",async route => {
-      calls++; await gate;
+      calls++; expect(route.request().postDataJSON().messages.at(-1).content).toContain("关键词专属内容"); await gate;
       await route.fulfill({json:{choices:[{message:{content:JSON.stringify({messages:[{type:"text",text:"等会儿见。"}]})},finish_reason:"stop"}]}});
     });
     for (const text of ["沿着河往前走。".repeat(80),"我到书店了。".repeat(80)]) {

@@ -1,5 +1,5 @@
 import { mainlineEvents } from "./mainline";
-import { prompt, theaterFormatGuard } from "./prompts";
+import { prompt } from "./prompts";
 import { quotedDialogue } from "./output";
 import { styleInstruction } from "./style-presets";
 import { selectedTheaterPresets, theaterDensityInstruction, theaterInstruction } from "./theater-presets";
@@ -171,7 +171,7 @@ export function buildContext(
   }
   let task = input;
   if (kind === "novel")
-    task = `${styleInstruction(s, prefs, "novel")}\n篇幅参考 ${s.length}。${s.psychology ? "可以补充符合人设的心理细节，不能改变动机。" : "禁止增添心理独白或推断动机。"}${options.styleOnly ? "\n这是只换文风重写：严格保持原事件、人物关系、台词和停止位置，只调整表达方式。" : ""}\n作者指定的完整事件\n${input}\n\n需保留的引用台词\n${
+    task = `${styleInstruction(s, prefs, "novel")}\n篇幅参考 ${s.length}。${s.psychology ? "可以补充符合人设的心理细节，不能改变动机。" : "禁止增添心理独白或推断动机。"}${options.styleOnly ? "\n这是只换文风重写：以当前已采用的正文为底稿，保留作者手改细节，严格保持原事件、人物关系、台词和停止位置，只调整表达方式。" : ""}\n作者指定的完整事件\n${input}\n\n需保留的引用台词\n${
       quotedDialogue(input)
         .map((q) => `「${q}」`)
         .join("\n") || "本次没有识别到引用台词。"
@@ -188,10 +188,9 @@ export function buildContext(
   const autoTheater = kind === "novel" && !!s.theaterAuto;
   const theaterPresets = autoTheater ? selectedTheaterPresets(s, prefs) : [];
   if (autoTheater && !theaterPresets.length) throw Error("请先为小剧场选择至少一个预设。");
-  const system = prompt(kind, prefs, autoTheater) + (autoTheater
+  const system = prompt(kind, prefs, autoTheater, autoTheater
     ? "\n\n【仅用于 theater 的番外要求】\n" + theaterDensityInstruction(s.theaterDensity) + "\n\n" + theaterInstruction(theaterPresets) +
-      (prefs.prompts.theater?.enabled ? "\n作者的附加小剧场偏好\n" + prefs.prompts.theater.text : "") +
-      "\n\n" + theaterFormatGuard : "");
+      (prefs.prompts.theater?.enabled ? "\n作者的附加小剧场偏好\n" + prefs.prompts.theater.text : "") : "");
   const report = assemble(system, task, mats, p.context, p.maxOutput);
   const memoryIds = new Set(selected.selected.map((m) => m.id));
   const cost = (filter: (m: Material) => boolean) => report.included.filter(filter).reduce((n, m) => n + estimate(`【${m.label}】\n${m.text}\n\n`), 0);

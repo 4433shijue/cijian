@@ -167,7 +167,8 @@ async function runUnlocked(
       s.player = old.participants.find((x) => x !== old.speaker) || s.player;
       s.partner = old.speaker;
     }
-    const prepared = await report(s, p, prefs, kind, input, old?.seq, options);
+    const source = old && options.styleOnly ? old.text : input;
+    const prepared = await report(s, p, prefs, kind, source, old?.seq, options);
     const context = prepared.report;
     let seq =
       (await db.events.where("storyId").equals(storyId).sortBy("seq")).at(-1)
@@ -274,7 +275,7 @@ async function runUnlocked(
         );
       }
       if (prefs.dialogueCheck) {
-        const missing = missingQuotes(input, data.text);
+        const missing = missingQuotes(source, data.text);
         if (missing.length) event.warnings = [...(event.warnings || []),
           "台词用字可能有调整，仅供参考：" + missing.map((q) => `「${q}」`).join("、")];
       }

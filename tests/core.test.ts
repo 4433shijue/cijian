@@ -717,6 +717,7 @@ describe("generation ownership and drafts", () => {
     );
     await run(s.id, "novel", e.input, e.id, { styleOnly: true });
     expect(requestBody.messages[1].content).toContain("这是只换文风重写");
+    expect(requestBody.messages[1].content).toContain(e.text);
     expect((await db.events.get(e.id))?.versions.at(-1)?.input).toBe(e.input);
   });
 });

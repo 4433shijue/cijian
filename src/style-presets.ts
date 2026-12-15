@@ -66,6 +66,7 @@ export function allStylePresets(prefs?: Preferences) {
 }
 
 export function resolveStylePreset(story: Story, prefs?: Preferences) {
+  if (story.stylePresetId === "__custom__") return undefined;
   const presets = allStylePresets(prefs);
   return (
     (story.stylePresetId &&

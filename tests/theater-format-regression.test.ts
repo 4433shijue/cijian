@@ -144,6 +144,7 @@ describe("automatic output retains canonical prose on theater failure", () => {
     await db.preferences.update("preferences", { prompts: { ...prefs.prompts, theater: { enabled: true, text: legacyOverride } } });
     const context = await preview(story.id, "novel", "他把伞放下。");
     expect(context.system).toContain(legacyOverride);
+    expect(context.system.split("小剧场输出约定")).toHaveLength(2);
     expect(context.system.lastIndexOf("小剧场输出约定")).toBeGreaterThan(context.system.lastIndexOf(legacyOverride));
   });
 

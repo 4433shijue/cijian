@@ -2300,7 +2300,7 @@ function StoryPage({ id, notify, reading, onReadingChange }: {
                   value={selectedStylePreset?.id || "__custom__"}
                   onChange={(e) => {
                     if (e.target.value === "__custom__")
-                      void update({ stylePresetId: undefined });
+                      void update({ stylePresetId: "__custom__" });
                     else {
                       const preset = stylePresets.find((x) => x.id === e.target.value);
                       if (preset)
@@ -2323,7 +2323,7 @@ function StoryPage({ id, notify, reading, onReadingChange }: {
                     aria-label="自定义文风"
                     value={s.style}
                     onChange={(e) =>
-                      void update({ style: e.target.value, stylePresetId: undefined })
+                      void update({ style: e.target.value, stylePresetId: "__custom__" })
                     }
                     placeholder="例如：冷静、短句、少用比喻"
                   />

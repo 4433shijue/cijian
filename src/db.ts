@@ -256,21 +256,6 @@ export async function initialize() {
       await db.stories.add(s);
     }
   });
-  if (!keepExample) {
-    const starter = (await db.roles.toArray()).filter(
-      (r) => r.name === "沈知言" || r.name === "林晚",
-    );
-    const ids = new Set(starter.map((r) => r.id));
-    for (const s of await db.stories.toArray())
-      if (
-        s.title === "雨停以前" &&
-        s.roles.some((r) => ids.has(r.sourceId || r.id))
-      )
-        await deleteStory(s.id);
-    for (const r of starter) await db.roles.delete(r.id);
-    for (const w of await db.world.toArray())
-      if (w.title === "临河旧书店") await db.world.delete(w.id);
-  }
   const recover = async (id: string) => {
     await db.transaction(
       "rw",
