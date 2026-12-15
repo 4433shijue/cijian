@@ -111,6 +111,12 @@ for (const size of [
         },
       });
     });
+    if (size.name === "mobile") {
+      const toggle = page.locator(".story-tools-toggle button");
+      await expect(toggle).toBeVisible();
+      if ((await toggle.getAttribute("aria-expanded")) === "false")
+        await toggle.click();
+    }
     await page.getByRole("button", { name: "故事记忆", exact: true }).click();
     const modal = page.getByRole("dialog", { name: "记忆中心" });
     await expect(modal).toContainText("第1～27回");
@@ -121,11 +127,9 @@ for (const size of [
       "下次将带入 1 条记忆",
     );
     expect(requests).toHaveLength(6);
-    const first = modal
-      .locator(".memory-card")
-      .filter({
-        has: page.getByRole("heading", { name: "第1～5回记忆", exact: true }),
-      });
+    const first = modal.locator(".memory-card").filter({
+      has: page.getByRole("heading", { name: "第1～5回记忆", exact: true }),
+    });
     await first.getByRole("checkbox", { name: "下次带入这条记忆" }).check();
     await expect(modal.getByRole("status")).toContainText(
       "下次将带入 2 条记忆",
@@ -154,6 +158,8 @@ for (const size of [
     await page.screenshot({ path: `work/v18-reference-${size.name}.png` });
     expect(requests).toHaveLength(6); // preview is local
     await reference.getByRole("button", { name: "关闭", exact: true }).click();
+    if (await page.locator(".composer textarea").isHidden())
+      await page.getByRole("button", { name: "写下一段" }).click();
     await page.locator(".composer textarea").fill("他放好画册。");
     await page.getByRole("button", { name: "扩写这一刻", exact: true }).click();
     await expect(page.locator(".prose-event")).toHaveCount(28);
@@ -172,6 +178,12 @@ for (const size of [
     await expect(first.getByRole("checkbox")).not.toBeChecked();
     await modal.getByRole("button", { name: "关闭", exact: true }).click();
     await page.reload();
+    if (size.name === "mobile") {
+      const toggle = page.locator(".story-tools-toggle button");
+      await expect(toggle).toBeVisible();
+      if ((await toggle.getAttribute("aria-expanded")) === "false")
+        await toggle.click();
+    }
     await page
       .locator(".story-toolbar")
       .getByRole("button", { name: "本次参考内容", exact: true })

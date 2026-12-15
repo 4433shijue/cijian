@@ -1,3 +1,4 @@
+import { remapRelations } from "./relations";
 import { imageTables } from "./image-types";
 import { resolveImageStyle, portableImageSettings, mergeImageStyles } from "./image-styles";
 import { imageLinks, checkImageRow, remapImage } from "./image-backup";
@@ -347,6 +348,8 @@ export function backupRemapper() {
             id: id(x.id),
             title: x.title + (replace ? "" : "（导入副本）"),
             roles: x.roles.map(role),
+            relations:remapRelations(x.relations,id),
+            cover:x.cover?id(x.cover):undefined,
             worldIds: x.worldIds.map(id),
             player: id(x.player),
             partner: id(x.partner),
@@ -586,7 +589,7 @@ export async function exportBackupBlob(
       await writer.write(
         JSON.stringify({
           format: "little-scene",
-          version: 13,
+          version: 14,
           created: new Date().toISOString(),
           scope: s ? "story" : "library",
           ...(s ? { title: s.title } : {}),

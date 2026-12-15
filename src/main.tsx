@@ -4,6 +4,7 @@ import { initialize, db } from "./db";
 import App from "./App";
 import { initializeImages } from "./image-generation";
 import "./style.css";
+import "./folio.css";
 import { cleanupTransfers } from "./transfer-store";
 db.on("blocked", () => {
   const root = document.getElementById("root")!;
@@ -22,6 +23,7 @@ initialize()
     }
   })
   .then(initializeImages)
+  .then(() => { void import("./archive").then(m=>m.migrateArchive()).catch(()=>console.warn("参考快照迁移暂停，下次启动继续")); })
   .then(() => cleanupTransfers().catch(() => {}))
   .then(() =>
     createRoot(document.getElementById("root")!).render(

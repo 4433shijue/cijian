@@ -61,19 +61,19 @@ button {
 }
 button:hover {
   background-image:
-    linear-gradient(#dcebd39a, #dcebd39a), url("./assets/paper-button.webp");
+    linear-gradient(#dcebd39a, #dcebd39a), url("./assets/paper-button-small.webp");
   background-size: cover;
   background-position: center;
 }
 button {
   background-image:
-    linear-gradient(#ffffff45, #ffffff45), url("./assets/paper-button.webp");
+    linear-gradient(#ffffff45, #ffffff45), url("./assets/paper-button-small.webp");
   background-size: cover;
   background-position: center;
 }
 button.primary {
   background-image:
-    linear-gradient(#316d5dcc, #316d5dcc), url("./assets/paper-button.webp");
+    linear-gradient(#316d5dcc, #316d5dcc), url("./assets/paper-button-small.webp");
   background-size: cover;
   background-position: center;
 }
@@ -89,7 +89,7 @@ button.primary {
 }
 button.primary:hover {
   background-image:
-    linear-gradient(#245747dd, #245747dd), url("./assets/paper-button.webp");
+    linear-gradient(#245747dd, #245747dd), url("./assets/paper-button-small.webp");
   background-size: cover;
   background-position: center;
 }
@@ -201,7 +201,7 @@ small,
 }
 .sidebar nav a.active {
   background-image:
-    linear-gradient(#c5dfb090, #c5dfb090), url("./assets/leaf-corner-v1.webp");
+    linear-gradient(#c5dfb090, #c5dfb090), url("./assets/leaf-corner-v1-small.webp");
   background-size: cover;
   background-position: left top;
   color: #365e49;
@@ -209,7 +209,7 @@ small,
 }
 .sidebar nav a:hover:not(.active) {
   background-image:
-    linear-gradient(#dcebd37d, #dcebd37d), url("./assets/paper-button.webp");
+    linear-gradient(#dcebd37d, #dcebd37d), url("./assets/paper-button-small.webp");
   background-size: cover;
   background-position: center;
   color: #365e49;
@@ -1354,7 +1354,7 @@ details pre {
   }
   .sidebar nav a.active {
     background-image:
-      linear-gradient(#c5dfb090, #c5dfb090), url("./assets/leaf-corner-v1.webp");
+      linear-gradient(#c5dfb090, #c5dfb090), url("./assets/leaf-corner-v1-small.webp");
     background-size: cover;
     color: #32674b;
   }

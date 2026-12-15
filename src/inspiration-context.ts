@@ -1,3 +1,4 @@
+import {relationshipText} from "./relations";
 import { mainlineEvents } from "./mainline";
 import { assemble } from "./context";
 import { prompt } from "./prompts";
@@ -71,6 +72,7 @@ export function inspirationSourceText({
   const validVersions = new Map(events.filter(e => !e.deleted && e.status === "complete").map(e => [e.id, e.versionId]));
   return JSON.stringify({
     policy: 4,
+    relations:s.relations, preferencesV4:s.preferencesV4,
     memoryLimit: memoryReadLimit(prefs),
     windowStart: s.contextWindowStart,
     story: {
@@ -300,7 +302,7 @@ export function buildInspirationContext(
   const task = `参考最近 ${recent.length} 段正文和所给记忆，给出恰好四个符合人物当前处境的候选。经历按时间顺序提供，较晚的明确事实覆盖较早状态，记忆不能覆盖相关原文。先核对当前场景、关系、每个人正在做的事、已知信息、约定与拒绝，再安排下一小步；手机作品不属于主线经历。${history.length ? "接着最后已发生的经历考虑，不能重新套用开场时的关系。" : "尚无正式经历，从开场处境寻找合理的第一步。"}\n以下文风只调整措辞，不能改变人物的动机、边界与行动：\n${styleInstruction(story, prefs, "novel")}`;
   const report = assemble(
     prompt("inspiration", prefs),
-    task,
+    relationshipText(story,events)+"\n"+task,
     materials,
     profile.context,
     profile.maxOutput,

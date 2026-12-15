@@ -64,7 +64,12 @@ for (const mobile of [false, true])
       expect(body.stream_options).toEqual({ include_usage: true });
       const raw = JSON.stringify(
         body.messages[0].content.includes('"messages"')
-          ? { messages: ["第一条回复。", "第二条补充。"].map(text => ({ type: "text", text })) }
+          ? {
+              messages: ["第一条回复。", "第二条补充。"].map((text) => ({
+                type: "text",
+                text,
+              })),
+            }
           : { text: `第${requests.length}段，他把杯子放下。`, facts: [] },
       );
       responses.push(raw);
@@ -84,7 +89,11 @@ for (const mobile of [false, true])
       });
     });
     for (let n = 1; n <= 3; n++) {
-      if (n === 2) await page.reload();
+      if (n === 2) {
+        await page.reload();
+        if (mobile)
+          await page.getByRole("button", { name: "写下一段" }).click();
+      }
       await page.locator(".composer textarea").fill(`第${n}轮，他把杯子放下。`);
       await page
         .getByRole("button", { name: "扩写这一刻", exact: true })
@@ -139,7 +148,9 @@ for (const mobile of [false, true])
         await page
           .getByRole("button", { name: "发送消息", exact: true })
           .click();
-        await expect(page.getByLabel("手机消息内容", { exact: true })).toHaveValue("");
+        await expect(
+          page.getByLabel("手机消息内容", { exact: true }),
+        ).toHaveValue("");
       }
       await page
         .getByRole("button", { name: "让 TA 回复", exact: true })

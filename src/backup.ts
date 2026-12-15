@@ -1,3 +1,4 @@
+import { relationSchema, remapRelations } from "./relations";
 import { imageTables, imageSchemas, imageSettingsSchema } from "./image-types";
 import { imageStyleSchema, imageReferenceSchema, imagePromptOverridesSchema, portableImageSettings, mergeImageStyles } from "./image-styles";
 import { decodeBackupRecords } from "./backup-records";
@@ -139,6 +140,9 @@ const theater = z.object({
   }
 });
 const story = z.object({
+  relations:z.array(relationSchema).optional(),
+  preferencesV4:z.record(z.string().max(3000)).optional(),
+  cover:str.optional(),
   images: imageSettingsSchema.optional(),
   kind: z.enum(["novel", "phone"]).optional(),
   id: str,
@@ -350,7 +354,7 @@ const schema = z.object({
   phoneAssets: z.array(phoneSchemas.phoneAssets).default([]),
   phoneRuns: z.array(phoneSchemas.phoneRuns).default([]),
   format: z.literal("little-scene"),
-  version: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10), z.literal(11), z.literal(12), z.literal(13)]),
+  version: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10), z.literal(11), z.literal(12), z.literal(13),z.literal(14)]),
   created: str,
   roles: z.array(role),
   stories: z.array(story),
@@ -619,7 +623,7 @@ export async function exportBackup() {
       const imagePrefs = await db.preferences.get("preferences");
       return {
         format: "little-scene",
-        version: 13,
+        version: 14,
         imageProfiles: (await db.imageProfiles.toArray()).map(p => ({ ...imageSchemas.imageProfiles.parse(p), remember: false })),
         imageJobs: (await db.imageJobs.toArray()).map(({ downloadUrl, ...job }) => job),
         imageAssets: await db.imageAssets.toArray(),
@@ -655,7 +659,7 @@ export async function exportBackup() {
           }),
         ),
         world: await db.world.toArray(),
-        events: (await db.events.toArray()).map(({ request, ...e }) => e),
+        events: (await db.events.toArray()).map(({ request, previousRequests, ...e }) => e),
         memories: await db.memories.toArray(),
         profiles: (await db.profiles.toArray()).map(({ key, ...p }) => ({
           ...p,
@@ -740,6 +744,8 @@ export async function importBackup(value: unknown, replace = false) {
         title: x.title + (replace ? "" : "（导入副本）"),
         kind: x.kind as import("./types").Story["kind"],
         roles: x.roles.map(r),
+        relations:remapRelations(x.relations,remap),
+        cover:x.cover?remap(x.cover):undefined,
         worldIds: x.worldIds.map(remap),
         player: remap(x.player),
         partner: remap(x.partner),

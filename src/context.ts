@@ -1,3 +1,4 @@
+import {relationshipText} from "./relations";
 import { mainlineEvents } from "./mainline";
 import { prompt } from "./prompts";
 import { quotedDialogue } from "./output";
@@ -157,6 +158,7 @@ export function buildContext(
     (w) => !w.always && w.keywords.some((k) => k.trim() && input.includes(k)),
   ))
     add(w.id, "世界书 · " + w.title, w.text, true, 60);
+  if(!viewer) add("relationships","人物关系档案",relationshipText(s,events),true,0);
   const selected = selectRoundContext(s, events, memories, prefs, viewer, options.rewrite);
   const history = selected.history;
   const rawIds = new Set(history.map((e) => e.id));

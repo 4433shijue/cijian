@@ -203,7 +203,7 @@ it("rebuilds before capacity is exceeded, retains required recent prose, and can
     resumed = false;
   for (let turn = 0; turn < 12 && !resumed; turn++) {
     await run(story.id, "novel", "杯子放在窗边。".repeat(20));
-    const report = (await rows()).at(-1)!.request!;
+    const report = await (await import("../src/archive")).expand((await rows()).at(-1)!.request!);
     expect(report.estimate).toBeLessThanOrEqual(report.limit);
     if (report.prefixReuse?.state === "capacity") {
       reset = true;

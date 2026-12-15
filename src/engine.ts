@@ -340,6 +340,7 @@ async function runUnlocked(
             status: "complete",
             error: "",
             raw: event!.raw,
+            previousRequests: requestHistory((await db.events.get(old.id))!,old.versionId),
             request: event!.request,
             acceptedByAuthor: undefined,
             rewriteOf: undefined,
@@ -399,6 +400,7 @@ async function runUnlocked(
       },
     );
     const imageEventId = old?.id || event!.id;
+    await import("./archive").then(m=>m.archiveEvent(imageEventId)).catch(()=>{});
     void import("./image-generation").then(m => m.createNovelImage(imageEventId, true)).catch(() => {});
     event = undefined;
   } catch (error) {
@@ -498,7 +500,7 @@ export async function adoptDraft(
   if (!text.trim()) throw Error("正文还没有文字，请先填写再采用。");
   const original = await db.events.get(id);
   if (!original) throw Error("草稿已不存在。");
-  return withStoryLock(original.storyId, () =>
+  const adoptedId = await withStoryLock(original.storyId, () =>
     db.transaction(
       "rw",
       [db.events, db.stories, db.jobs, db.memories, db.theaters],
@@ -546,6 +548,7 @@ export async function adoptDraft(
           error: "",
           acceptedByAuthor: true,
           raw: draft.raw,
+          previousRequests: target.id === draft.id ? target.previousRequests : requestHistory(target,target.versionId),
           request: draft.request,
           rewriteOf: undefined,
           collapsed: false,
@@ -581,4 +584,10 @@ export async function adoptDraft(
       },
     ),
   );
+  await import("./archive").then(m=>m.archiveEvent(adoptedId)).catch(()=>{});
+  return adoptedId;
+}
+
+function requestHistory(e:SceneEvent,version:string){
+  return e.request ? {...e.previousRequests,[version]:e.request} : e.previousRequests;
 }

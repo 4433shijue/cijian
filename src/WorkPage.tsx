@@ -1,3 +1,5 @@
+import { Craft } from "./Studio";
+import { RelationsPanel } from "./RelationsPanel";
 import { StoryImageSettings, RoleImageFields } from "./ImageSettings";
 import { PhoneAutomation } from "./PhoneAutomation";
 import { useEffect, useState, type ComponentType } from "react";
@@ -155,6 +157,7 @@ function PhoneWork({
       )}
       {settings && (
         <Modal title="手机作品设置" onClose={() => setSettings(false)}>
+          <Craft story={story} kind="voice"/><RelationsPanel story={story} />
           <WorkSettings story={story} notify={notify} />
         </Modal>
       )}

@@ -76,7 +76,7 @@ export function resolveStylePreset(story: Story, prefs?: Preferences) {
   );
 }
 
-export function styleInstruction(
+function baseStyle(
   story: Story,
   prefs: Preferences,
   kind: "novel" | "chat",
@@ -86,4 +86,12 @@ export function styleInstruction(
   if (preset.scope !== "both" && preset.scope !== kind)
     return `文风：${story.style || preset.name}`;
   return `文风预设：${preset.name}\n${preset.prompt}`;
+}
+
+export function styleInstruction(story:Story,prefs:Preferences,kind:"novel"|"chat"){
+ const phone=kind==="chat";
+ const current=resolveStylePreset(story,prefs);
+ const style=phone&&current?.builtIn?"按人物身份和彼此关系发消息，不写动作旁白，允许冷场或暂不回应。":baseStyle(story,prefs,kind);
+ const labels=phone?["消息长短","分条","表达","称呼与标点"]:["叙事视角","人物距离","节奏","感官偏好","潜台词","描写密度"];
+ return [style,...labels.filter(k=>story.preferencesV4?.[k]).map(k=>k+"："+story.preferencesV4![k])].join("\n");
 }

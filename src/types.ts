@@ -149,6 +149,9 @@ export interface WorldEntry {
   audience: "all" | "roles" | "author";
 }
 export interface Story {
+  relations?:import("./relations").Relation[];
+  preferencesV4?:Record<string,string>;
+  cover?:string;
   images?: import("./image-types").ImageSettings;
   kind: "novel" | "phone";
   id: string;
@@ -221,6 +224,7 @@ export interface SceneEvent {
   deleted: boolean;
   created: number;
   request?: ContextReport;
+  previousRequests?: Record<string,ContextReport>;
   collapsed?: boolean;
   rewriteOf?: SourceRef;
   acceptedByAuthor?: boolean;
@@ -339,6 +343,7 @@ export interface ModelUsage {
   cacheWriteInput?: number;
 }
 export interface ContextReport {
+  archiveIds?: string[];
   system: string;
   user: string;
   included: Material[];

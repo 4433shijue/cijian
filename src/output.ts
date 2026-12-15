@@ -1,3 +1,4 @@
+import {proposalWire} from "./relations";
 import { generatorOutputSchemas } from "./generator-types";
 import { phoneOutputSchemas } from "./phone-prompts";
 import type { PromptKind } from "./types";
@@ -215,7 +216,7 @@ export const outputSchemas: Record<PromptKind, ReturnType<typeof object>> = {
   theater: object({ theater: htmlOutputSchema }),
   chat: object({ messages: array(string) }),
   facts: object({ facts: array(fact) }),
-  memory: object({ text: string }),
+  memory: object({ text: string, changes:proposalWire }),
   inspiration: object({
     options: array(
       object({

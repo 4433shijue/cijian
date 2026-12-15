@@ -64,7 +64,7 @@ test("desktop full journey with controlled protocol fixture", async ({
   await page.getByLabel("设定正文").fill("借走的伞明天归还。");
   await page.getByRole("button", { name: "保存设定" }).click();
   await page.getByRole("link", { name: "故事", exact: true }).click();
-  await page.getByRole("link").filter({ hasText: "雨声未歇" }).click();
+  await page.locator(".story-card").filter({ hasText: "雨声未歇" }).click();
   await page.getByRole("button", { name: "扩写这一刻", exact: true }).click();
   await expect(page.locator(".prose-event .event-text")).toContainText(
     "“拿着。”",
@@ -122,7 +122,7 @@ test("mobile layout and Chinese text editing", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByRole("link").filter({ hasText: "雨声未歇" }).click();
+  await page.locator(".story-card").filter({ hasText: "雨声未歇" }).click();
   await page.getByLabel("本段动作或台词").fill("她停在门边，没有再往前走。");
   await page.reload();
   await expect(page.getByLabel("本段动作或台词")).toHaveValue(
@@ -141,5 +141,5 @@ test("create single and multiple role novels; mobile keyboard viewport", async (
  await expect(page.getByRole("heading",{name:"一个人的书页"})).toBeVisible();await expect(page.getByRole("button",{name:"角色手机",exact:true})).toHaveCount(0);
  await page.getByRole("button",{name:"故事设置",exact:true}).click();await page.getByRole("dialog").getByRole("button",{name:"许知",exact:true}).click();await expect(page.getByText("角色已带入这本故事",{exact:true})).toBeVisible();await page.getByRole("button",{name:"关闭",exact:true}).click();
  await page.goto("/#stories");await page.getByRole("button",{name:"开启一个故事",exact:true}).click();await page.getByRole("button",{name:/小说模式/}).click();await page.getByLabel("作品名字").fill("两个人的书页");await page.getByRole("checkbox",{name:"周屿",exact:true}).check();await page.getByRole("checkbox",{name:"许知",exact:true}).check();await page.getByText("带入世界书副本",{exact:true}).click();await page.getByRole("checkbox",{name:"河畔书屋"}).check();await page.getByRole("button",{name:"创建小说作品",exact:true}).click();
- await expect(page.getByRole("heading",{name:"两个人的书页"})).toBeVisible();await page.setViewportSize({width:390,height:460});await page.getByLabel("本段动作或台词").fill("他站在门边。");await page.getByLabel("本段动作或台词").focus();const box=await page.getByRole("button",{name:"扩写这一刻",exact:true}).boundingBox();expect(box!.y+box!.height).toBeLessThan(400);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await expect(page.getByRole("heading",{name:"两个人的书页"})).toBeVisible();await page.setViewportSize({width:390,height:460});await page.getByLabel("本段动作或台词").fill("他站在门边。");await page.getByLabel("本段动作或台词").focus();await expect(page.getByRole("button",{name:"扩写这一刻",exact:true})).toBeInViewport({ratio:1});await expect(page.getByLabel("本段动作或台词")).toBeInViewport({ratio:1});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

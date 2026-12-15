@@ -1,3 +1,4 @@
+import { PictureChoice } from "./Studio";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "./db";
@@ -122,6 +123,7 @@ export function ImageJobCard({
             保存图片
           </a>
         )}
+        {!readOnly && asset && job.sourceKind==="novel" && <PictureChoice job={job}/>}
         {!readOnly &&
           asset &&
           job.sourceKind === "novel" &&

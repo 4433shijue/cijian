@@ -1,3 +1,4 @@
+import {relationshipText,visibleSources} from "./relations";
 import { db, worldForStory } from "./db";
 import { requireStory } from "./story-service";
 import { styleInstruction } from "./style-presets";
@@ -42,6 +43,7 @@ export async function phoneContext(
       !omitActivities && !Number.isFinite(before) && !d.deleted && d.audience.includes(speaker),
   );
   const events = (await db.phoneWorldEvents.where("storyId").equals(storyId).toArray()).filter(e => !omitActivities && !e.deleted && e.audience.includes(speaker) && !Number.isFinite(before));
+  const records = story.relations?.length ? visibleSources(await db.phoneRecords.where("storyId").equals(storyId).toArray(),speaker,before).map(r=>({...r,text:r.body.text})) : [];
   const others = story.roles
     .filter((r) => r.id !== speaker && audience.includes(r.id))
     .map((r) => ({
@@ -53,6 +55,7 @@ export async function phoneContext(
     `你现在仅扮演 ${own.name}。这是独立的手机作品，没有需要追踪或同步的小说主线。\n` +
     `【你的设定】\n${own.bio}\n${own.paragraphs.length ? own.paragraphs.map((p) => p.text).join("\n") : own.persona}\n` +
     `【其他角色公开资料】${JSON.stringify(others)}\n` +
+    relationshipText(story,records,speaker)+"\n"+
     world.map((w) => `【世界书 · ${w.title}】\n${w.text}`).join("\n\n") +
     "\n" +
     backgrounds

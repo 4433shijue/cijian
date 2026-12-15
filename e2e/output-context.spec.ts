@@ -148,6 +148,7 @@ for (const mobile of [false, true])
     await expect(
       page.getByRole("button", { name: "展开本段", exact: true }),
     ).toBeVisible();
+    if(mobile) await page.getByRole("button",{name:"写下一段"}).click();
     await page.locator(".composer textarea").fill("他转过身。");
     await page.getByRole("button", { name: "扩写这一刻", exact: true }).click();
     await expect(page.locator(".prose-event")).toHaveCount(2);

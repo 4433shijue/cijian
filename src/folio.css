@@ -1,0 +1,488 @@
+:root {
+  --ink: #203b33;
+  --lake: #266856;
+  --rule: #d7e0d9;
+  --rose: #954c4c;
+  --book: "Songti SC", "SimSun", serif;
+}
+.app
+  :is(
+    .story-card,
+    .role-card,
+    .world-card,
+    .settings-card,
+    .timeline,
+    .resume-work
+  ) {
+  border-radius: 8px;
+}
+.app :is(.eyebrow, .page-heading h1, .cover h3, .cover > span, .role-card h2) {
+  letter-spacing: 0;
+}
+.app .cover {
+  isolation: isolate;
+  overflow: hidden;
+  border-left: 7px solid var(--spine, #487769);
+  filter: none;
+}
+.app .cover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #f5f9f1f2, #ffffff0d);
+  z-index: -1;
+  border-left: 2px solid #ffffff94;
+}
+.app .cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.app .cover h3 {
+  left: 20px;
+  max-width: calc(100% - 60px);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 600 21px/1.35 var(--book);
+  bottom: 18px;
+  color: var(--ink);
+}
+.app .cover > span {
+  font-size: 12px;
+  color: #365347;
+}
+.app .cover > svg {
+  opacity: 0.76;
+  right: 14px;
+  top: 16px;
+}
+.cover-1,
+.cover-4 {
+  --spine: #ac695b;
+}
+.cover-2,
+.cover-5 {
+  --spine: #557792;
+}
+.app .cover-1 {
+  background: #efe6df url("./assets/onboarding/lake-note.webp") center 70% /
+    cover;
+}
+.app .cover-2 {
+  background: #dde5ee url("./assets/onboarding/arrival-lake.webp") right 68% /
+    cover;
+}
+.app .cover-3 {
+  background: #e2ecda url("./assets/sidebar-botanical.webp") 70% 74% / cover;
+}
+.app .cover-4 {
+  background: #eedcdb url("./assets/onboarding/chapter-paper.webp") center /
+    cover;
+}
+.app .cover-5 {
+  background-position: 88% 96%;
+}
+.story-card .card-body > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.app .role-banner {
+  height: 84px;
+  background: url("./assets/onboarding/arrival-lake.webp") center 70% / cover;
+}
+.app .role-card:nth-child(even) .role-banner {
+  background-image: url("./assets/nature.webp");
+}
+.app .role-card h2 {
+  font: 600 21px var(--book);
+  overflow-wrap: anywhere;
+}
+.app .world-card {
+  border-left: 4px solid #598270;
+  background: #fbfcf8 url("./assets/leaf-corner-v1-small.webp") no-repeat right
+    top / 80px;
+}
+.app .world-card:nth-child(3n + 2) {
+  border-color: #9d6462;
+}
+.app .world-card:nth-child(3n) {
+  border-color: #7287a0;
+}
+.index-nav,
+.older-pages,
+.folio-line,
+.folio .row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.index-nav {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #f3f6edf7;
+  padding: 10px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.index-nav button {
+  flex: 1;
+  min-height: 44px;
+}
+.settings-page [id^="pref-"] {
+  scroll-margin-top: 118px;
+}
+.app .settings-card {
+  box-shadow: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  padding: 20px 0;
+}
+.folio {
+  margin: 12px 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.folio summary {
+  cursor: pointer;
+  color: var(--lake);
+  font-weight: 600;
+  padding: 8px 0;
+}
+.folio fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.folio-line select {
+  min-width: 0;
+  width: auto;
+  flex: 1;
+}
+.folio .row {
+  margin: 10px 0;
+}
+.folio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+.folio-grid .field {
+  margin: 0;
+  min-width: 0;
+}
+.folio-record {
+  border-bottom: 1px solid var(--rule);
+  padding: 14px 0;
+}
+.folio-record blockquote {
+  color: #5b6b62;
+  margin: 8px 0;
+  border-left: 2px solid #d3b28d;
+  padding-left: 10px;
+}
+.folio-record button {
+  margin: 4px;
+}
+.palette-sample {
+  display: block;
+  max-width: 240px;
+  aspect-ratio: 300/178;
+  background: url("./assets/style-studies-v4.webp") no-repeat 0/700% 100%;
+  border-radius: 6px;
+  width: 100%;
+}
+.app .event-text {
+  max-width: 40em;
+  font-size: 18px;
+  line-height: 2.05;
+  margin: 24px auto;
+  overflow-wrap: anywhere;
+}
+.app .event-actions {
+  opacity: 1;
+  gap: 6px;
+  align-items: center;
+}
+.app .event-actions button {
+  font-size: 13px;
+  min-height: 36px;
+  color: #3d6156;
+  padding: 6px 9px;
+}
+.app .event-actions button:last-child {
+  color: var(--rose);
+}
+.app .story-page:has(.writing-preferences[open]) .composer {
+  max-height: 70dvh;
+  overflow: auto;
+}
+.app .story-page[data-paper="暖纸"] {
+  --sheet: #faf0dd;
+  --type: #453628;
+}
+.app .story-page[data-paper="纯净"] {
+  --sheet: #fff;
+  --type: #212326;
+}
+.app .story-page[data-paper="夜间"] {
+  --sheet: #1c2424;
+  --type: #dde6dc;
+}
+.app .story-page[data-paper]:not([data-paper="湖畔水彩"]) .timeline {
+  background: var(--sheet);
+  color: var(--type);
+  border-color: transparent;
+}
+.app
+  .story-page
+  .timeline
+  :is(.opening, .opening p, .event-text, .event-number, .opening .eyebrow) {
+  color: var(--type, inherit);
+}
+body:has(.story-page[data-paper="夜间"]) {
+  background: #141b1b;
+}
+body:has(.story-page[data-paper="夜间"]) .story-page {
+  color: #e4ede8;
+}
+.story-page[data-paper="夜间"]
+  :is(
+    .story-heading,
+    .mode-bar,
+    .story-tools-toggle,
+    .story-toolbar,
+    .story-heading h1,
+    .toolbar-label,
+    .toolbar-hint,
+    .event-actions button,
+    .prose-heading button
+  ) {
+  color: #d5e7e2;
+}
+.app .story-page[data-paper="夜间"] .event-actions button {
+  color: #c8e8d9;
+  background: #273632;
+}
+.app
+  .story-page[data-paper="夜间"]
+  :is(
+    .composer,
+    .modal,
+    .story-status,
+    .image-job,
+    .theater-panel,
+    .story-toolbar button,
+    .story-tools-toggle,
+    .story-heading
+  ) {
+  color: var(--ink);
+  background: #ebf0eb;
+}
+.phone-panel .phone-bubble {
+  line-height: 1.75;
+  padding: 10px 14px;
+  border-radius: 4px 12px 12px;
+}
+.phone-panel .mine .phone-bubble {
+  border-radius: 12px 4px 12px 12px;
+}
+.phone-panel .phone-conversations button {
+  border-radius: 0;
+}
+.generator-guided .generator-option {
+  border-radius: 8px;
+  line-height: 1.7;
+}
+.generator-guided .generator-option:has(input:checked) {
+  background: #e7f4eb;
+  border-color: #478268;
+}
+@media (min-width: 701px) {
+  .resume-work {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 9px;
+    min-height: 155px;
+    padding: 26px 40px;
+    text-decoration: none;
+    color: var(--ink);
+    background:
+      linear-gradient(90deg, #f4f9f0e6, transparent 80%),
+      url("./assets/nature.webp") center 65% / cover;
+  }
+  .resume-work strong {
+    font: 600 26px/1.5 var(--book);
+    max-width: 80%;
+    overflow-wrap: anywhere;
+  }
+  .resume-work svg {
+    position: absolute;
+    top: calc(50% - 12px);
+    right: 38px;
+  }
+  .page:has(.resume-work) .page-heading {
+    margin-bottom: 20px;
+  }
+  .page .story-filters {
+    display: flex;
+    align-items: center;
+    max-width: 72%;
+    gap: 12px;
+  }
+  .page .story-filters select {
+    width: auto;
+  }
+  .page .story-filters input[type="checkbox"] {
+    width: auto;
+  }
+  .page .story-filters input:not([type="checkbox"]) {
+    min-width: 100px;
+    width: 192px;
+  }
+  .app .story-page:not(.story-reading) {
+    padding-top: 15px;
+  }
+  .app .story-toolbar {
+    margin: 12px 0;
+  }
+  .app .phone-work:has(.phone-panel) {
+    padding-top: 24px;
+  }
+  .app .phone-work .page-heading {
+    margin-bottom: 12px;
+  }
+  .app .phone-work .work-tabs {
+    margin: 12px 0;
+    gap: 8px;
+  }
+  .app .phone-work .phone-panel:not(.phone-immersive) {
+    margin-top: 12px;
+  }
+  .app .phone-work .phone-panel:not(.phone-immersive) .phone-transcript {
+    height: clamp(240px, calc(100dvh - 630px), 540px);
+    min-height: 240px;
+  }
+}
+@media (max-width: 700px) {
+  .app .event-text {
+    font-size: 17px;
+    line-height: 1.95;
+    margin: 20px 0;
+  }
+  .app .event-actions {
+    column-gap: 3px;
+    row-gap: 0;
+  }
+  .app .event-actions button,
+  .app .folio button,
+  .app .folio select,
+  .app .folio summary,
+  .app .story-card button,
+  .app .role-card button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .app .event-actions button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .app .cover h3 {
+    font-size: 19px;
+    bottom: 10px;
+  }
+  .app .index-nav {
+    gap: 4px;
+    top: 0;
+  }
+  .app .index-nav button {
+    font-size: 13px;
+    padding: 6px;
+    min-width: 56px;
+  }
+  .app .phone-message button {
+    min-height: 38px;
+    padding: 6px;
+  }
+  .app .generator-guided {
+    padding-bottom: 64px;
+  }
+  .app .folio-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .app .folio-grid label:has(textarea) {
+    grid-column: 1/-1;
+  }
+  .app .roles-heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .app .roles-heading-actions button {
+    font-size: 13px;
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.story-page .story-reader-controls {
+  color: var(--ink);
+}
+.story-page[data-paper="夜间"] .story-reader-controls {
+  background: #253837;
+  color: #f1faf8;
+  border-color: #536763;
+}
+.story-page[data-paper="夜间"] .story-reader-controls button:hover {
+  background: #384f47;
+}
+@media (max-width: 700px) {
+  .app .composer-heading .story-reader-controls {
+    position: static;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .app .story-reader-controls button {
+    min-width: 44px;
+    height: 44px;
+    padding: 5px;
+  }
+  .app .composer-heading {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .app .composer-heading .hint {
+    font-size: 11px;
+  }
+  .app .composer-heading .hint:empty {
+    display: none;
+  }
+  .app .composer-heading .hint:not(:empty) {
+    order: 3;
+  }
+}

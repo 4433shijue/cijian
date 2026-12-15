@@ -67,7 +67,8 @@ export async function compactImageStorage(storyId: string) {
     if (!asset) break;
     after = asset.id;
     const hash = await imageContentHash(asset.data);
-    await db.transaction("rw", db.imageAssets, db.imageJobs, async () => {
+    await db.transaction("rw", db.imageAssets, db.imageJobs, db.stories, async () => {
+      if((await db.stories.get(storyId))?.cover===asset.id)return;
       const current = await db.imageAssets.get(asset.id);
       if (!current || current.data !== asset.data) return;
       const jobs = await db.imageJobs

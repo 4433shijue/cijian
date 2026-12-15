@@ -1,3 +1,4 @@
+import {suggestions,suggestionPrompt,type Relation} from "./relations";
 import { requireStory } from "./story-service";
 import { mainlineEvents } from "./mainline";
 import { z } from "zod";
@@ -199,6 +200,7 @@ function audiences(events: SceneEvent[], s: Story) {
 }
 
 async function summarize(
+  changes:Relation[],
   group: SceneEvent[],
   batch: MemoryBatch,
   s: Story,
@@ -207,7 +209,7 @@ async function summarize(
   key: string,
   signal: AbortSignal,
 ) {
-  const system = prompt("memory", prefs),
+  const system = prompt("memory", prefs)+"\n"+suggestionPrompt(s),
     header = headerFor(batch);
   let rows = rowsFor(group, s);
   for (let level = 0; level < 12; level++) {
@@ -236,8 +238,9 @@ async function summarize(
       if (!result.complete)
         throw Error("记忆整理未完整结束，本批未保存，可重试。");
       const data = z
-        .object({ text: z.string().trim().min(1) })
+        .object({ text: z.string().trim().min(1),changes:z.unknown().optional() })
         .parse(parseJSON(result.text));
+      if(!level) changes.push(...suggestions(s,data.changes,group));
       summaries.push({ text: data.text.replace(/\s*\n\s*/g, " ") });
     }
     if (summaries.length === 1) return summaries[0].text;
@@ -302,6 +305,7 @@ export async function organizeMemory(
       started = true;
       for (const batch of batches) {
         control.signal.throwIfAborted();
+        const changes:Relation[]=[];
         const results: {
           text: string;
           events: SceneEvent[];
@@ -310,7 +314,7 @@ export async function organizeMemory(
         for (const [audience, group] of audiences(batch.events, s))
           results.push({
             text: await summarize(
-              group,
+              changes,group,
               batch,
               s,
               p,
@@ -375,6 +379,7 @@ export async function organizeMemory(
               });
             }
             await db.stories.update(storyId, {
+              ...(changes.length?{relations:[...(currentStory.relations||[]),...changes]}:{}),
               memoryCursor: Math.max(
                 s.memoryCursor,
                 ...batch.events.map((e) => e.seq),

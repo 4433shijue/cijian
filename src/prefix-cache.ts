@@ -96,6 +96,7 @@ export async function preparePrefix(
       p.frequencyPenalty,
     ],
     style: [styleInstruction(s, prefs, kind), s.length, s.psychology],
+    relations:s.relations,
     timeline: [s.timelineMode, s.autoMemory, baseline.history?.limit],
     pending: baseline.taskSources,
     world: s.worldIds.map((id) => world.find((w) => w.id === id)),

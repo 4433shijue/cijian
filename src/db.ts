@@ -30,6 +30,7 @@ import {
   type TheaterRecord,
 } from "./types";
 export class SceneDB extends Dexie {
+  requestBlocks!: Table<import("./archive").ArchiveBlock,string>;
   imageProfiles!: Table<import("./image-types").ImageProfile, string>;
   imageJobs!: Table<import("./image-types").ImageJob, string>;
   imageAssets!: Table<import("./image-types").ImageAsset, string>;
@@ -74,6 +75,7 @@ export class SceneDB extends Dexie {
   transferChunks!: Table<TransferChunk, [string, number]>;
   constructor(name = "little-scene-v1") {
     super(name);
+    this.version(17).stores({requestBlocks:"id,storyId"});
     this.version(16).stores({ imageAssets: "id,storyId,[storyId+contentHash]" });
     this.version(14).stores({ imageProfiles: "id", imageJobs: "id,storyId,sourceId,runId,status", imageAssets: "id,storyId" });
     this.version(15).stores({}).upgrade(async tx => {
@@ -421,10 +423,13 @@ export async function ensureStoryRounds(storyId: string) {
       .sortBy("seq");
     const original = new Map(events.map((e) => [e.id, e]));
     const rounds = numberedRounds(mainlineEvents(events));
+    const changed: SceneEvent[] = [];
     for (const r of rounds)
-      for (const e of r.events)
-        if (original.get(e.id)?.round !== r.number)
-          await db.events.update(e.id, { round: r.number });
+      for (const e of r.events) {
+        const row = original.get(e.id);
+        if (row && row.round !== r.number) changed.push({ ...row, round: r.number });
+      }
+    if (changed.length) await db.events.bulkPut(changed);
     const nextRound = Math.max(
       s.nextRound || 1,
       ...rounds.map((r) => r.number + 1),
@@ -542,7 +547,7 @@ export async function deleteStory(id: string) {
     "rw",
     [
       db.stories,
-      db.imageJobs, db.imageAssets,
+      db.requestBlocks, db.imageJobs, db.imageAssets,
       db.events,
       db.memories,
       db.jobs,
@@ -551,6 +556,7 @@ export async function deleteStory(id: string) {
       db.phoneAutomationSettings, db.phoneAutomationRuns, db.phoneAutomationSteps, db.phoneKnowledge, db.phoneWorldEvents, db.storyWorld, db.storyMigrations, db.legacyArchives, db.phoneBackgrounds, db.phoneDocuments, db.phoneReading, db.phoneDrafts, db.phoneEdits, db.theaters, db.phoneSpaces, db.phoneConversations, db.phoneRecords, db.phoneAssets, db.phoneRuns,
     ],
     async () => {
+      await db.requestBlocks.where("storyId").equals(id).delete();
       await db.imageJobs.where("storyId").equals(id).delete();
       await db.imageAssets.where("storyId").equals(id).delete();
       for (const table of [db.phoneAutomationSettings, db.phoneAutomationRuns, db.phoneAutomationSteps, db.phoneKnowledge, db.phoneWorldEvents, db.storyWorld, db.storyMigrations, db.legacyArchives, db.phoneBackgrounds, db.phoneDocuments, db.phoneReading, db.phoneDrafts, db.phoneEdits, db.phoneSpaces, db.phoneConversations, db.phoneRecords, db.phoneAssets, db.phoneRuns]) await table.where("storyId").equals(id).delete();
